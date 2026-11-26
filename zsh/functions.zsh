@@ -143,3 +143,10 @@ urldecode() {
   fi
   python3 -c "import urllib.parse, sys; print(urllib.parse.unquote(sys.argv[1]), end='')" "$input"
 }
+
+cdtemp() {
+    local dir
+
+    dir=$(mktemp -d) || return
+    cd "$dir" || return
+}
