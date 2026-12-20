@@ -80,20 +80,33 @@ link_file() {
     local target_dir
     target_dir="$(dirname "$target")"
 
+    # An existing non-symlink file/dir must leave before we link
+    local existing=false
+    if [[ -e "$target" && ! -L "$target" ]]; then
+        existing=true
+    fi
+
+    # The backup keeps the path below $HOME, because two targets can have the same file name
+    local backup_path="${BACKUP_DIR}/${target#"$HOME"/}"
+
     if "$DRY_RUN"; then
         dry "mkdir -p $target_dir"
+        if "$existing" && "$BACKUP"; then
+            dry "mv $target -> $backup_path"
+        elif "$existing"; then
+            dry "rm -rf $target"
+        fi
         dry "ln -sfn $src -> $target"
         return 0
     fi
 
     mkdir -p "$target_dir"
 
-    # Backup existing non-symlink files/dirs
-    if [[ -e "$target" && ! -L "$target" ]]; then
+    if "$existing"; then
         if "$BACKUP"; then
-            mkdir -p "$BACKUP_DIR"
-            mv "$target" "${BACKUP_DIR}/$(basename "$target")"
-            warn "Backed up existing: $target -> $BACKUP_DIR"
+            mkdir -p "$(dirname "$backup_path")"
+            mv "$target" "$backup_path"
+            warn "Backed up existing: $target -> $backup_path"
         else
             rm -rf "$target"
             warn "Removed existing: $target"
