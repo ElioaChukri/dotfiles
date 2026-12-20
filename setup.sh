@@ -10,12 +10,14 @@ BACKUP_DIR="${HOME}/.dotfiles-backup/$(date +%Y%m%d_%H%M%S)"
 # Format: "source_path target_path"
 # For tmux we must specify the full path to avoid symlinking the entire tmux directory which contains plugins that shouldn't be in the repo
 # For niri, DMS and each device write their own files beside the config, so we only link the config file
+# For nvim, we link the entire directory so that the lock file and each new plugin file are tracked without a new entry
 # For zsh, we must link the individual files to allow for machine-specific files alongside our files
 # For .zshenv, we link it twice because zsh reads it from $HOME first, then from $ZDOTDIR in each child shell
 # For ghostty, we link only the config file because DMS writes its theme file into the same directory
 declare -a LINKS=(
     "ghostty/config.ghostty         ~/.config/ghostty/config.ghostty"
     "niri/config.kdl                ~/.config/niri/config.kdl"
+    "nvim                           ~/.config/nvim"
     "starship/starship.toml         ~/.config/starship.toml"
     "tmux/tmux.conf                 ~/.config/tmux/tmux.conf"
     "zsh/.zshenv                    ~/.zshenv"
