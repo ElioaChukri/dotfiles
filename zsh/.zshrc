@@ -24,8 +24,12 @@ zinit light zsh-users/zsh-completions
 autoload -Uz compinit
 
 _zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
-if [[ ! -f "$_zcompdump" || -n "$_zcompdump"(#qN.mh+24) ]]; then
+# The glob matches the dump only when it is older than 24 hours.
+_zcompdump_old=("$_zcompdump"(N.mh+24))
+if [[ ! -f "$_zcompdump" ]] || (( ${#_zcompdump_old} )); then
   compinit
+  # compinit keeps an old dump when the completion files did not change.
+  touch "$_zcompdump"
 else
   compinit -C
 fi
@@ -108,7 +112,7 @@ fi
 
 # Fzf integration
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza --colour=always $realpath'
-zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --colour=always $realpath'
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'eza --colour=always $realpath'
 
 # Starship prompt
 # Check that the function `starship_zle-keymap-select()` is defined.

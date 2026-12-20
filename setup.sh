@@ -11,6 +11,7 @@ BACKUP_DIR="${HOME}/.dotfiles-backup/$(date +%Y%m%d_%H%M%S)"
 # For tmux we must specify the full path to avoid symlinking the entire tmux directory which contains plugins that shouldn't be in the repo
 # For niri, DMS and each device write their own files beside the config, so we only link the config file
 # For zsh, we must link the individual files to allow for machine-specific files alongside our files
+# For .zshenv, we link it twice because zsh reads it from $HOME first, then from $ZDOTDIR in each child shell
 # For ghostty, we link only the config file because DMS writes its theme file into the same directory
 declare -a LINKS=(
     "ghostty/config.ghostty         ~/.config/ghostty/config.ghostty"
@@ -18,6 +19,7 @@ declare -a LINKS=(
     "starship/starship.toml         ~/.config/starship.toml"
     "tmux/tmux.conf                 ~/.config/tmux/tmux.conf"
     "zsh/.zshenv                    ~/.zshenv"
+    "zsh/.zshenv                    ~/.config/zsh/.zshenv"
     "zsh/.zshrc                     ~/.config/zsh/.zshrc"
     "zsh/aliases.zsh                ~/.config/zsh/aliases.zsh"
     "zsh/env.zsh                    ~/.config/zsh/env.zsh"
@@ -100,22 +102,23 @@ link_file() {
     ok "$target -> $src"
 }
 
-install_tpm() {
-    log "Installing Tmux Plugin Manager"
-    local tpm_url="https://github.com/tmux-plugins/tpm"
-    local tpm_dest="$HOME/.tmux/plugins/tpm"
+clone_repo() {
+    local name="$1"
+    local url="$2"
+    local dest="$3"
 
-    if [[ -d "$tpm_dest" ]]; then
-        log "TPM already exists at $tpm_dest, skipping clone"
+    if [[ -d "$dest" ]]; then
+        log "$name already exists at $dest, skipping clone"
         return 0
     fi
 
-    if "$DRY_RUN"; then 
-        dry "git clone $tpm_url $tpm_dest"
+    if "$DRY_RUN"; then
+        dry "git clone $url $dest"
         return 0
     fi
 
-    git clone "$tpm_url" "$tpm_dest"
+    log "Installing $name"
+    git clone "$url" "$dest"
 }
 
 log "Dotfiles dir: $DOTFILES_DIR"
@@ -135,6 +138,9 @@ if (( failed > 0 )); then
     exit 1
 fi
 
-install_tpm
+# TPM installs the other plugins beside itself, in the directory of tmux.conf.
+clone_repo "Tmux Plugin Manager" "https://github.com/tmux-plugins/tpm" "$HOME/.config/tmux/plugins/tpm"
+# .zshrc sources zinit from this path.
+clone_repo "zinit" "https://github.com/zdharma-continuum/zinit.git" "$HOME/.local/share/zinit/zinit.git"
 
 log "Done"

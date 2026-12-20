@@ -180,6 +180,7 @@ layer-rule {
 binds {
     // applications
     Mod+Return  { spawn "ghostty"; }
+    Mod+E       { spawn "nautilus"; }
     Mod+B       { spawn "firefox"; }
     Mod+Space   { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+Comma   { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }

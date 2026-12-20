@@ -16,7 +16,7 @@ uniqchars() {
 # cp filename filename.bak
 bak() {
   if [[ -z "$1" ]]; then
-    echo "Usage: backup <file>"
+    echo "Usage: bak <file>"
     return 1
   fi
   local filename="$1"
@@ -109,7 +109,7 @@ jwt-decode() {
 # Function to generate a random password of length N
 random-pass() {
   if [[ -z "$1" ]]; then 
-    echo "Usage: random_pass <length>"
+    echo "Usage: random-pass <length>"
     return 1
   fi 
 
